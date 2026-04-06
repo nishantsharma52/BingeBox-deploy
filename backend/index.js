@@ -6,12 +6,15 @@ import databaseConnection from "./utils/database.js"
 import cookieParser from "cookie-parser"
 import userRoute from "./routes/userRoute.js"
 import cors from "cors"
+import path from "path";
 
 dotenv.config({
     path: "./.env"
 })
 databaseConnection()
 const app = express()
+
+const _dirname = path.resolve();
 
 app.use(express.urlencoded({extended:true}))
 app.use(express.json())
@@ -21,6 +24,11 @@ app.use(cors({ origin: 'http://localhost:5173', credentials: true }));
 
 //api
 app.use("/api/v1/user", userRoute)
+
+app.use(express.static(path.join(_dirname, "/frontend/dist")))
+app.use((_, res)=>{
+    res.sendFile(path.resolve(_dirname,"frontend","dist","index.html"))
+})
 
 
 app.listen(process.env.PORT, ()=>{
